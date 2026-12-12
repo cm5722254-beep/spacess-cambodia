@@ -29,3 +29,4 @@ services:
         value: spaceapp
       - key: R2_PUBLIC_URL
         value: https://pub-0d8b4081686f4f9c831f30f7fd9062c9.r2.dev
+

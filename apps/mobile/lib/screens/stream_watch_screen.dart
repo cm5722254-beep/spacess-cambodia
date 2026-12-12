@@ -941,8 +941,8 @@ class _StreamWatchScreenState extends State<StreamWatchScreen> {
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                       colors: stream.isLive
-                                          ? const [Color(0xFF280B1A), Color(0xFF0A1224)]
-                                          : const [Color(0xFF10192D), Color(0xFF090D16)],
+                                          ? const [Color(0xFFBE185D), Color(0xFF4F46E5)]
+                                          : const [Color(0xFF2563EB), Color(0xFF4F46E5)],
                                     ),
                                   ),
                                   child: Center(

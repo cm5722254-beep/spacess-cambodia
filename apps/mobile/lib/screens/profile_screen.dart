@@ -1284,14 +1284,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     Container(height: 0.5, color: AppTheme.divider),
                     CupertinoListTile(
-                      leading: const Icon(CupertinoIcons.moon_stars_fill, color: Color(0xFF5856D6), size: 20),
-                      title: Text(tr('មុខងាររាត្រី (OLED Night Mode)', 'OLED Night Mode')),
-                      trailing: ValueListenableBuilder<bool>(
-                        valueListenable: _api.isDarkModeNotifier,
-                        builder: (context, isDark, _) => CupertinoSwitch(
-                          value: isDark,
-                          activeColor: const Color(0xFF5856D6),
-                          onChanged: (val) => _api.setThemeMode(val),
+                      leading: const Icon(CupertinoIcons.sun_max_fill, color: Color(0xFFF59E0B), size: 20),
+                      title: Text(tr('រចនាបថពន្លឺទំនើប (Bright Light UI)', 'Bright Light Theme')),
+                      subtitle: Text(tr('ប្រើផ្ទៃសភ្លឺច្បាស់ និងល្បឿនលឿន', 'Crisp light surface active')),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Text(
+                          'ON',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF10B981),
+                          ),
                         ),
                       ),
                     ),
@@ -1560,13 +1568,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         )
                       else
                         Container(
-                          height: 120,
+                          height: 126,
                           width: double.infinity,
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFF0A2E5C), Color(0xFF1C3A70), Color(0xFF1E293B)],
+                              colors: [Color(0xFF2563EB), Color(0xFF4F46E5), Color(0xFF7C3AED)],
                             ),
                           ),
                         ),
@@ -1591,20 +1599,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: const Color(0xCC000000),
+                              color: Colors.white.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(CupertinoIcons.camera_fill, size: 14, color: CupertinoColors.white),
+                                Icon(CupertinoIcons.camera_fill, size: 14, color: AppTheme.primaryText),
                                 const SizedBox(width: 4),
                                 Text(
                                   tr('ប្ដូរ Banner', 'Banner'),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: CupertinoColors.white,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.primaryText,
                                   ),
                                 ),
                               ],

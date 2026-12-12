@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../services/theme_service.dart';
@@ -20,7 +19,7 @@ class ResponsiveLayout {
 
   static double bottomDockClearance(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    return 94 + bottomInset;
+    return 68 + bottomInset;
   }
 
   static int marketplaceColumns(double availableWidth) {
@@ -30,6 +29,7 @@ class ResponsiveLayout {
   }
 }
 
+/// Ultra-lightweight bright modern background — zero GPU blur, crisp 60fps scrolling.
 class LiquidGlassAmbientBackground extends StatelessWidget {
   final Widget child;
 
@@ -37,86 +37,14 @@ class LiquidGlassAmbientBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: RepaintBoundary(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: AppTheme.ambientBgColors,
-                ),
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: -90,
-                    left: -60,
-                    child: Container(
-                      width: 260,
-                      height: 260,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            (dark ? const Color(0xFF0A84FF) : const Color(0xFF60A5FA))
-                                .withValues(alpha: dark ? 0.16 : 0.22),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 180,
-                    right: -80,
-                    child: Container(
-                      width: 280,
-                      height: 280,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            (dark ? const Color(0xFF5E5CE6) : const Color(0xFF818CF8))
-                                .withValues(alpha: dark ? 0.14 : 0.16),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -100,
-                    left: 40,
-                    child: Container(
-                      width: 240,
-                      height: 240,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            (dark ? const Color(0xFF30D158) : const Color(0xFF38BDF8))
-                                .withValues(alpha: dark ? 0.08 : 0.12),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(child: child),
-      ],
+    return ColoredBox(
+      color: AppTheme.scaffoldBg,
+      child: child,
     );
   }
 }
 
+/// Crisp modern elevated white card surface (no slow BackdropFilter).
 class LiquidGlassContainer extends StatelessWidget {
   final Widget child;
   final double borderRadius;
@@ -132,10 +60,10 @@ class LiquidGlassContainer extends StatelessWidget {
   const LiquidGlassContainer({
     super.key,
     required this.child,
-    this.borderRadius = 22,
+    this.borderRadius = 20,
     this.padding,
     this.margin,
-    this.blurSigma = 20,
+    this.blurSigma = 0,
     this.tintColor,
     this.borderColor,
     this.elevated = false,
@@ -145,53 +73,32 @@ class LiquidGlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
     final radius = BorderRadius.circular(borderRadius);
-    final baseTint = tintColor ?? (elevated ? AppTheme.glassElevatedBg : AppTheme.glassBg);
-    final rimColor = borderColor ?? AppTheme.glassSpecularTop;
+    final baseTint = tintColor ?? AppTheme.cardBg;
+    final rimColor = borderColor ?? AppTheme.cardBorder;
 
     return Container(
       width: width,
       height: height,
       margin: margin,
+      padding: padding,
       decoration: BoxDecoration(
+        color: baseTint,
         borderRadius: radius,
+        border: Border.all(
+          color: rimColor,
+          width: 1.0,
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.glassShadow,
-            blurRadius: elevated ? 26 : 18,
-            offset: Offset(0, elevated ? 10 : 5),
-            spreadRadius: elevated ? -2 : -4,
+            color: const Color(0xFF0F172A).withValues(alpha: elevated ? 0.08 : 0.045),
+            blurRadius: elevated ? 20 : 12,
+            offset: Offset(0, elevated ? 6 : 3),
+            spreadRadius: -2,
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: dark ? 0.10 : 0.42),
-                  baseTint,
-                  baseTint.withValues(alpha: dark ? 0.92 : 0.88),
-                ],
-                stops: const [0.0, 0.35, 1.0],
-              ),
-              border: Border.all(
-                color: rimColor,
-                width: dark ? 0.9 : 1.15,
-              ),
-            ),
-            child: child,
-          ),
-        ),
-      ),
+      child: child,
     );
   }
 }
@@ -237,11 +144,11 @@ class _LiquidGlassPressableState extends State<LiquidGlassPressable> {
       onLongPress: widget.onLongPress,
       child: AnimatedScale(
         scale: _isPressed ? widget.pressedScale : 1.0,
-        duration: Duration(milliseconds: _isPressed ? 90 : 210),
-        curve: _isPressed ? Curves.easeOut : Curves.easeOutBack,
+        duration: Duration(milliseconds: _isPressed ? 80 : 160),
+        curve: Curves.easeOutCubic,
         child: AnimatedOpacity(
-          opacity: _isPressed ? 0.86 : 1.0,
-          duration: const Duration(milliseconds: 110),
+          opacity: _isPressed ? 0.85 : 1.0,
+          duration: const Duration(milliseconds: 90),
           child: widget.child,
         ),
       ),
@@ -271,7 +178,7 @@ class LiquidGlassButton extends StatelessWidget {
     this.variant = LiquidButtonVariant.primary,
     this.accentColor,
     this.padding,
-    this.borderRadius = 20,
+    this.borderRadius = 14,
     this.expand = false,
     this.isLoading = false,
     this.fontSize = 14,
@@ -279,103 +186,101 @@ class LiquidGlassButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
     final tint = accentColor ?? AppTheme.accentBlue;
 
-    late Color bgStart;
-    late Color bgEnd;
-    late Color border;
+    late BoxDecoration decoration;
     late Color fg;
 
     switch (variant) {
       case LiquidButtonVariant.primary:
-        bgStart = tint.withValues(alpha: 0.92);
-        bgEnd = Color.lerp(tint, AppTheme.accentIndigo, 0.35)!.withValues(alpha: 0.96);
-        border = Colors.white.withValues(alpha: dark ? 0.35 : 0.55);
+        decoration = BoxDecoration(
+          borderRadius: BorderRadius.circular(borderRadius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              tint,
+              Color.lerp(tint, AppTheme.accentIndigo, 0.35)!,
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: tint.withValues(alpha: 0.28),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        );
         fg = Colors.white;
         break;
       case LiquidButtonVariant.danger:
-        bgStart = AppTheme.accentCrimson.withValues(alpha: 0.90);
-        bgEnd = const Color(0xFFD92D20).withValues(alpha: 0.96);
-        border = Colors.white.withValues(alpha: 0.40);
+        decoration = BoxDecoration(
+          borderRadius: BorderRadius.circular(borderRadius),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFF43F5E), Color(0xFFE11D48)],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFF43F5E).withValues(alpha: 0.25),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        );
         fg = Colors.white;
         break;
       case LiquidButtonVariant.neutral:
-        bgStart = dark ? Colors.white.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.86);
-        bgEnd = dark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.65);
-        border = dark ? Colors.white.withValues(alpha: 0.22) : Colors.white;
+        decoration = BoxDecoration(
+          color: const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+        );
         fg = AppTheme.primaryText;
         break;
       case LiquidButtonVariant.subtle:
-        bgStart = tint.withValues(alpha: dark ? 0.22 : 0.12);
-        bgEnd = tint.withValues(alpha: dark ? 0.14 : 0.08);
-        border = tint.withValues(alpha: 0.35);
-        fg = dark ? Color.lerp(tint, Colors.white, 0.35)! : tint;
+        decoration = BoxDecoration(
+          color: tint.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(color: tint.withValues(alpha: 0.22), width: 1),
+        );
+        fg = tint;
         break;
     }
 
-    final radius = BorderRadius.circular(borderRadius);
-    final inner = ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [bgStart, bgEnd],
+    final inner = Container(
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+      decoration: decoration,
+      child: Row(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (isLoading)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: CupertinoActivityIndicator(color: fg, radius: 8),
+            )
+          else if (icon != null)
+            Padding(
+              padding: EdgeInsets.only(right: label.isEmpty ? 0 : 7),
+              child: Icon(icon, size: fontSize + 3, color: fg),
             ),
-            border: Border.all(color: border, width: 1),
-            boxShadow: variant == LiquidButtonVariant.primary || variant == LiquidButtonVariant.danger
-                ? [
-                    BoxShadow(
-                      color: bgEnd.withValues(alpha: 0.32),
-                      blurRadius: 14,
-                      offset: const Offset(0, 5),
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: AppTheme.glassShadow,
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-          ),
-          child: Row(
-            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLoading)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: CupertinoActivityIndicator(color: fg, radius: 8),
-                )
-              else if (icon != null)
-                Padding(
-                  padding: EdgeInsets.only(right: label.isEmpty ? 0 : 7),
-                  child: Icon(icon, size: fontSize + 3, color: fg),
+          if (label.isNotEmpty)
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
                 ),
-              if (label.isNotEmpty)
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
     );
 
@@ -406,15 +311,14 @@ class LiquidGlassPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
     final tint = activeColor ?? AppTheme.accentBlue;
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(20);
 
     return LiquidGlassPressable(
       onTap: onTap,
-      pressedScale: 0.94,
+      pressedScale: 0.95,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
         padding: padding ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
@@ -423,30 +327,21 @@ class LiquidGlassPill extends StatelessWidget {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    tint.withValues(alpha: dark ? 0.92 : 0.94),
-                    Color.lerp(tint, AppTheme.accentIndigo, 0.30)!,
-                  ],
+                  colors: [tint, Color.lerp(tint, AppTheme.accentIndigo, 0.30)!],
                 )
-              : LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: dark ? 0.10 : 0.78),
-                    AppTheme.glassPillBg,
-                  ],
-                ),
+              : null,
+          color: isSelected ? null : Colors.white,
           border: Border.all(
-            color: isSelected
-                ? Colors.white.withValues(alpha: dark ? 0.42 : 0.65)
-                : (dark ? Colors.white.withValues(alpha: 0.15) : Colors.white),
+            color: isSelected ? Colors.transparent : const Color(0xFFE2E8F0),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: isSelected ? tint.withValues(alpha: 0.28) : AppTheme.glassShadow,
-              blurRadius: isSelected ? 12 : 8,
-              offset: const Offset(0, 3),
+              color: isSelected
+                  ? tint.withValues(alpha: 0.26)
+                  : const Color(0xFF0F172A).withValues(alpha: 0.04),
+              blurRadius: isSelected ? 10 : 6,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -457,7 +352,7 @@ class LiquidGlassPill extends StatelessWidget {
               Icon(
                 icon,
                 size: 14,
-                color: isSelected ? Colors.white : AppTheme.primaryText,
+                color: isSelected ? Colors.white : AppTheme.secondaryText,
               ),
               const SizedBox(width: 6),
             ],
@@ -469,7 +364,7 @@ class LiquidGlassPill extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected ? Colors.white : AppTheme.primaryText,
-                letterSpacing: -0.15,
+                letterSpacing: -0.1,
               ),
             ),
           ],
@@ -520,160 +415,126 @@ class _LiquidGlassSegmentControlState<T> extends State<LiquidGlassSegmentControl
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
-    final activeIdx = widget.items.indexWhere((i) => i.value == widget.groupValue).clamp(0, widget.items.length - 1);
+    final activeIdx = widget.items
+        .indexWhere((i) => i.value == widget.groupValue)
+        .clamp(0, widget.items.length - 1);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          height: 44,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: dark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.56),
-            border: Border.all(
-              color: dark ? Colors.white.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.95),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.glassShadow,
-                blurRadius: 12,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final totalW = constraints.maxWidth;
-              final segWidth = totalW / widget.items.length;
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEDF1F7),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final totalW = constraints.maxWidth;
+          final segWidth = totalW / widget.items.length;
 
-              double indicatorLeft;
-              if (_isDragging && _dragX != null) {
-                indicatorLeft = (_dragX! - segWidth / 2).clamp(0.0, totalW - segWidth);
-              } else {
-                indicatorLeft = activeIdx * segWidth;
+          double indicatorLeft;
+          if (_isDragging && _dragX != null) {
+            indicatorLeft = (_dragX! - segWidth / 2).clamp(0.0, totalW - segWidth);
+          } else {
+            indicatorLeft = activeIdx * segWidth;
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (details) {
+              setState(() {
+                _isDragging = true;
+                _dragX = details.localPosition.dx;
+              });
+            },
+            onHorizontalDragUpdate: (details) {
+              setState(() {
+                _dragX = details.localPosition.dx;
+              });
+            },
+            onHorizontalDragEnd: (details) {
+              if (_dragX != null) {
+                final targetIdx = _indexFromPosition(_dragX!, totalW);
+                widget.onValueChanged(widget.items[targetIdx].value);
               }
-
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: (details) {
-                  setState(() {
-                    _isDragging = true;
-                    _dragX = details.localPosition.dx;
-                  });
-                },
-                onHorizontalDragUpdate: (details) {
-                  setState(() {
-                    _dragX = details.localPosition.dx;
-                  });
-                },
-                onHorizontalDragEnd: (details) {
-                  if (_dragX != null) {
-                    final targetIdx = _indexFromPosition(_dragX!, totalW);
-                    widget.onValueChanged(widget.items[targetIdx].value);
-                  }
-                  setState(() {
-                    _isDragging = false;
-                    _dragX = null;
-                  });
-                },
-                onHorizontalDragCancel: () {
-                  setState(() {
-                    _isDragging = false;
-                    _dragX = null;
-                  });
-                },
-                child: Stack(
-                  children: [
-                    // Fluid Specular Water-Droplet Indicator
-                    AnimatedPositioned(
-                      duration: _isDragging ? Duration.zero : const Duration(milliseconds: 260),
-                      curve: Curves.easeOutBack,
-                      left: indicatorLeft,
-                      top: 0,
-                      bottom: 0,
-                      width: segWidth,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: dark
-                                ? [
-                                    Colors.white.withValues(alpha: _isDragging ? 0.30 : 0.20),
-                                    Colors.white.withValues(alpha: _isDragging ? 0.18 : 0.11),
-                                  ]
-                                : [
-                                    Colors.white,
-                                    _isDragging ? const Color(0xFFE2E8F0) : const Color(0xFFF1F5F9),
-                                  ],
-                          ),
-                          border: Border.all(
-                            color: dark
-                                ? Colors.white.withValues(alpha: 0.32)
-                                : Colors.white,
-                            width: 1.1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: dark ? 0.40 : 0.10),
-                              blurRadius: _isDragging ? 12 : 8,
-                              offset: Offset(0, _isDragging ? 4 : 2),
-                            ),
-                          ],
+              setState(() {
+                _isDragging = false;
+                _dragX = null;
+              });
+            },
+            onHorizontalDragCancel: () {
+              setState(() {
+                _isDragging = false;
+                _dragX = null;
+              });
+            },
+            child: Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: _isDragging ? Duration.zero : const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  left: indicatorLeft,
+                  top: 0,
+                  bottom: 0,
+                  width: segWidth,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
                         ),
-                      ),
+                      ],
                     ),
-                    Row(
-                      children: widget.items.map((item) {
-                        final active = item.value == widget.groupValue;
-                        return Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => widget.onValueChanged(item.value),
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (item.icon != null) ...[
-                                        Icon(
-                                          item.icon,
-                                          size: 14,
-                                          color: active ? AppTheme.primaryText : AppTheme.secondaryText,
-                                        ),
-                                        const SizedBox(width: 5),
-                                      ],
-                                      Text(
-                                        item.label,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                                          color: active ? AppTheme.primaryText : AppTheme.secondaryText,
-                                        ),
-                                      ),
-                                    ],
+                  ),
+                ),
+                Row(
+                  children: widget.items.map((item) {
+                    final active = item.value == widget.groupValue;
+                    return Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => widget.onValueChanged(item.value),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (item.icon != null) ...[
+                                    Icon(
+                                      item.icon,
+                                      size: 14,
+                                      color: active ? AppTheme.accentBlue : AppTheme.secondaryText,
+                                    ),
+                                    const SizedBox(width: 5),
+                                  ],
+                                  Text(
+                                    item.label,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                                      color: active ? AppTheme.primaryText : AppTheme.secondaryText,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
                 ),
-              );
-            },
-          ),
-        ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -710,227 +571,94 @@ class LiquidGlassDockBar extends StatefulWidget {
 }
 
 class _LiquidGlassDockBarState extends State<LiquidGlassDockBar> {
-  double? _dragX;
-  bool _isDragging = false;
-
-  int _indexFromPosition(double localX, double totalWidth) {
-    if (widget.items.isEmpty || totalWidth <= 0) return 0;
-    final slotW = totalWidth / widget.items.length;
-    final idx = (localX / slotW).floor();
-    return idx.clamp(0, widget.items.length - 1);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
     final compact = ResponsiveLayout.isCompact(context);
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    final dockH = compact ? 62.0 : 66.0;
+    final dockH = compact ? 58.0 : 62.0;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 10 : 14, 0, compact ? 10 : 14, 10 + bottomInset),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(34),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: Container(
-            height: dockH,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(34),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: dark
-                    ? [
-                        const Color(0xFF20283B).withValues(alpha: 0.78),
-                        const Color(0xFF0E131F).withValues(alpha: 0.86),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.88),
-                        const Color(0xFFF1F5FF).withValues(alpha: 0.78),
-                      ],
-              ),
-              border: Border.all(
-                color: dark ? Colors.white.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.95),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: dark ? 0.55 : 0.14),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
-                  spreadRadius: -4,
-                ),
-              ],
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final totalW = constraints.maxWidth;
-                final slotW = totalW / widget.items.length;
-                final activeIsCreate = widget.items[widget.currentIndex].isCreateButton;
-
-                double indicatorLeft;
-                if (_isDragging && _dragX != null) {
-                  indicatorLeft = (_dragX! - slotW / 2).clamp(2.0, totalW - slotW + 2);
-                } else {
-                  indicatorLeft = widget.currentIndex * slotW + 2;
-                }
-
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onHorizontalDragStart: (details) {
-                    setState(() {
-                      _isDragging = true;
-                      _dragX = details.localPosition.dx;
-                    });
-                  },
-                  onHorizontalDragUpdate: (details) {
-                    setState(() {
-                      _dragX = details.localPosition.dx;
-                    });
-                  },
-                  onHorizontalDragEnd: (details) {
-                    if (_dragX != null) {
-                      final targetIdx = _indexFromPosition(_dragX!, totalW);
-                      widget.onTap(targetIdx);
-                    }
-                    setState(() {
-                      _isDragging = false;
-                      _dragX = null;
-                    });
-                  },
-                  onHorizontalDragCancel: () {
-                    setState(() {
-                      _isDragging = false;
-                      _dragX = null;
-                    });
-                  },
-                  child: Stack(
-                    children: [
-                      if (!activeIsCreate || _isDragging)
-                        AnimatedPositioned(
-                          duration: _isDragging ? Duration.zero : const Duration(milliseconds: 280),
-                          curve: Curves.easeOutBack,
-                          left: indicatorLeft,
-                          top: 2,
-                          bottom: 2,
-                          width: slotW - 4,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(26),
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: dark
-                                    ? [
-                                        AppTheme.accentBlue.withValues(alpha: _isDragging ? 0.38 : 0.28),
-                                        AppTheme.accentBlue.withValues(alpha: _isDragging ? 0.22 : 0.14),
-                                      ]
-                                    : [
-                                        AppTheme.accentBlue.withValues(alpha: _isDragging ? 0.22 : 0.15),
-                                        AppTheme.accentBlue.withValues(alpha: _isDragging ? 0.12 : 0.08),
-                                      ],
-                              ),
-                              border: Border.all(
-                                color: AppTheme.accentBlue.withValues(alpha: dark ? 0.55 : 0.35),
-                                width: 1.1,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppTheme.accentBlue.withValues(alpha: dark ? 0.35 : 0.18),
-                                  blurRadius: _isDragging ? 16 : 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      Row(
-                        children: List.generate(widget.items.length, (i) {
-                          final item = widget.items[i];
-                          final selected = i == widget.currentIndex;
-                          if (item.isCreateButton) {
-                            return Expanded(
-                              child: LiquidGlassPressable(
-                                pressedScale: 0.90,
-                                onTap: () => widget.onTap(i),
-                                child: Center(
-                                  child: Container(
-                                    width: compact ? 44 : 48,
-                                    height: compact ? 44 : 48,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          AppTheme.accentBlue,
-                                          AppTheme.accentIndigo,
-                                        ],
-                                      ),
-                                      border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.55),
-                                        width: 1.3,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: AppTheme.accentBlue.withValues(alpha: 0.42),
-                                          blurRadius: 14,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Icon(item.icon, color: Colors.white, size: compact ? 24 : 26),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-
-                          final color = selected ? AppTheme.accentBlue : AppTheme.secondaryText;
-                          return Expanded(
-                            child: LiquidGlassPressable(
-                              pressedScale: 0.92,
-                              onTap: () => widget.onTap(i),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    selected ? item.activeIcon : item.icon,
-                                    size: compact ? 20 : 22,
-                                    color: color,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        item.label,
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontSize: compact ? 9.5 : 10.5,
-                                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                                          color: color,
-                                          letterSpacing: -0.2,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
+    return Container(
+      height: dockH + bottomInset,
+      padding: EdgeInsets.fromLTRB(4, 4, 4, 4 + bottomInset),
+      decoration: const BoxDecoration(
+        color: Color(0xFFFFFFFF),
+        border: Border(
+          top: BorderSide(color: Color(0xFFE2E8F0), width: 0.7),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0A0F172A),
+            blurRadius: 12,
+            offset: Offset(0, -3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: List.generate(widget.items.length, (i) {
+          final item = widget.items[i];
+          final selected = i == widget.currentIndex;
+          if (item.isCreateButton) {
+            return Expanded(
+              child: LiquidGlassPressable(
+                pressedScale: 0.90,
+                onTap: () => widget.onTap(i),
+                child: Center(
+                  child: Container(
+                    width: compact ? 42 : 44,
+                    height: compact ? 42 : 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: AppTheme.brandGradient,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.accentBlue.withValues(alpha: 0.28),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Icon(item.icon, color: Colors.white, size: compact ? 22 : 24),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final color = selected ? AppTheme.accentBlue : AppTheme.tertiaryText;
+          return Expanded(
+            child: LiquidGlassPressable(
+              pressedScale: 0.92,
+              onTap: () => widget.onTap(i),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    selected ? item.activeIcon : item.icon,
+                    size: compact ? 21 : 23,
+                    color: color,
+                  ),
+                  const SizedBox(height: 2),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: compact ? 9.5 : 10.5,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                          color: color,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
       ),
     );
   }
@@ -950,67 +678,48 @@ class LiquidGlassSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTheme.isDark;
     final viewInsets = MediaQuery.of(context).viewInsets.bottom;
     final maxH = MediaQuery.of(context).size.height * initialHeightFraction;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxH),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: Container(
-            padding: padding ??
-                EdgeInsets.fromLTRB(
-                  16,
-                  10,
-                  16,
-                  16 + viewInsets + MediaQuery.of(context).padding.bottom,
-                ),
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: dark
-                    ? [
-                        const Color(0xFF1A2234).withValues(alpha: 0.90),
-                        const Color(0xFF0B0F18).withValues(alpha: 0.95),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.92),
-                        const Color(0xFFF3F6FC).withValues(alpha: 0.95),
-                      ],
-              ),
-              border: Border(
-                top: BorderSide(
-                  color: dark ? Colors.white.withValues(alpha: 0.25) : Colors.white,
-                  width: 1.3,
+      child: Container(
+        padding: padding ??
+            EdgeInsets.fromLTRB(
+              16,
+              10,
+              16,
+              16 + viewInsets + MediaQuery.of(context).padding.bottom,
+            ),
+        decoration: const BoxDecoration(
+          color: Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x1A0F172A),
+              blurRadius: 28,
+              offset: Offset(0, -6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4.5,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFCBD5E1),
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4.5,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.secondaryText.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-                Flexible(child: child),
-              ],
-            ),
-          ),
+            Flexible(child: child),
+          ],
         ),
       ),
     );
   }
 }
-

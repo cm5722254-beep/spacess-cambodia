@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/services.dart';
 import '../models/post_model.dart';
 import '../services/api_service.dart';
@@ -346,13 +347,15 @@ class _PostCardState extends State<PostCard> {
 
   @override
   Widget build(BuildContext context) {
-    final spaceColor = Color(int.parse(widget.post.space.color.replaceFirst('#', '0xFF')));
-    final hPad = ResponsiveLayout.horizontalPadding(context);
-
-    return LiquidGlassContainer(
-      margin: EdgeInsets.symmetric(horizontal: hPad, vertical: 7),
-      borderRadius: 24,
-      blurSigma: 18,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(color: Color(0xFFE8EEF5), width: 0.6),
+          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 0.7),
+        ),
+      ),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -362,102 +365,43 @@ class _PostCardState extends State<PostCard> {
               // Boosted Post Badge
               if (widget.post.isBoosted)
                 Container(
-                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
-                    ),
+                    gradient: AppTheme.brandGradient,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(CupertinoIcons.sparkles, size: 13, color: CupertinoColors.white),
+                      Icon(CupertinoIcons.sparkles, size: 12, color: CupertinoColors.white),
                       SizedBox(width: 5),
                       Text(
-                        'VIP Boosted Post',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: CupertinoColors.white),
+                        'Sponsored',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: CupertinoColors.white),
                       ),
                     ],
                   ),
                 ),
 
-              // Header: Space tag & Circle badge
+              // Clean Global Author Header (no cluttered double badge boxes)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                child: Row(
-                  children: [
-                    // Space Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: spaceColor.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: spaceColor.withOpacity(0.3), width: 0.8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: spaceColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            widget.post.space.name,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: spaceColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    // Circle Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceBg,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        widget.post.circle,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: AppTheme.secondaryText,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Author Row
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.fromLTRB(14, 12, 10, 4),
                 child: Row(
                   children: [
                     GestureDetector(
                       onTap: _openUserProfile,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(21),
                         child: MediaImageView(
                           url: widget.post.author.avatar,
-                          width: 44,
-                          height: 44,
+                          width: 42,
+                          height: 42,
                           fit: BoxFit.cover,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 11),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,22 +423,27 @@ class _PostCardState extends State<PostCard> {
                                 ),
                                 if (widget.post.author.isVerified) ...[
                                   const SizedBox(width: 4),
-                                  const Icon(
+                                  Icon(
                                     CupertinoIcons.checkmark_seal_fill,
-                                    size: 16,
-                                    color: Color(0xFF007AFF),
+                                    size: 15,
+                                    color: AppTheme.accentBlue,
                                   ),
                                 ],
                               ],
                             ),
                           ),
+                          const SizedBox(height: 1),
                           Row(
                             children: [
-                              Text(
-                                '@${widget.post.author.username} • ${widget.post.timeAgo}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.secondaryText,
+                              Flexible(
+                                child: Text(
+                                  '${widget.post.timeAgo} • ${widget.post.space.name}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.secondaryText,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 6),
@@ -629,33 +578,27 @@ class _PostCardState extends State<PostCard> {
                   if (isVid && candidate.isNotEmpty) {
                     final isReel = widget.post.isReel;
                     return Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: AspectRatio(
-                          aspectRatio: isReel ? (4 / 5) : (16 / 9),
-                          child: WebVideoPlayerWidget(
-                            videoUrl: candidate,
-                            autoPlay: false,
-                            isActive: true,
-                            parentTabIndex: 0,
-                            showControls: true,
-                            fit: isReel ? BoxFit.cover : BoxFit.cover,
-                          ),
+                      padding: const EdgeInsets.only(top: 4, bottom: 8),
+                      child: AspectRatio(
+                        aspectRatio: isReel ? (4 / 5) : (16 / 9),
+                        child: WebVideoPlayerWidget(
+                          videoUrl: candidate,
+                          autoPlay: false,
+                          isActive: true,
+                          parentTabIndex: 0,
+                          showControls: true,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     );
                   }
                   if (imgUrl.isNotEmpty) {
                     return Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: MediaImageView(
-                          url: imgUrl,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
+                      padding: const EdgeInsets.only(top: 4, bottom: 8),
+                      child: MediaImageView(
+                        url: imgUrl,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
                       ),
                     );
                   }
@@ -827,7 +770,7 @@ class _PostCardState extends State<PostCard> {
               left: 12,
               child: LiquidGlassContainer(
                 borderRadius: 28,
-                blurSigma: 22,
+                blurSigma: 0,
                 elevated: true,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 child: Row(

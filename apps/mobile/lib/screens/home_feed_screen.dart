@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Colors;
 import '../models/post_model.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
@@ -329,199 +330,194 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
           valueListenable: LanguageService().languageNotifier,
           builder: (context, currentLang, _) {
             return CupertinoPageScaffold(
-      backgroundColor: AppTheme.scaffoldBg,
-      child: CustomScrollView(
-        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        slivers: [
-          // iOS Translucent Large Title Navigation Bar
-          CupertinoSliverNavigationBar(
-            backgroundColor: AppTheme.navBarBg,
-            largeTitle: Row(
-              children: [
-                // Spaces Cambodia Logo Badge
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF5856D6), Color(0xFF007AFF)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF5856D6).withOpacity(0.4),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      CupertinoIcons.circle_grid_hex_fill,
-                      color: CupertinoColors.white,
-                      size: 20,
-                    ),
-                  ),
+      backgroundColor: const Color(0xFFF1F5F9),
+      navigationBar: CupertinoNavigationBar(
+        backgroundColor: Colors.white,
+        border: const Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 0.6)),
+        padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                gradient: AppTheme.brandGradient,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: const Center(
+                child: Icon(
+                  CupertinoIcons.circle_grid_hex_fill,
+                  color: CupertinoColors.white,
+                  size: 16,
                 ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Spaces',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.6,
+                color: AppTheme.primaryText,
+              ),
+            ),
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const PwaInstallBanner(compact: true),
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              minSize: 32,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: isSearching ? AppTheme.accentBlue.withValues(alpha: 0.14) : const Color(0xFFF1F5F9),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isSearching ? CupertinoIcons.xmark : CupertinoIcons.search,
+                  color: isSearching ? AppTheme.accentBlue : AppTheme.primaryText,
+                  size: 16,
+                ),
+              ),
+              onPressed: () {
+                setState(() {
+                  isSearching = !isSearching;
+                  if (!isSearching) {
+                    _searchController.clear();
+                    _loadInitialData();
+                  }
+                });
+              },
+            ),
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              minSize: 32,
+              onPressed: widget.onNotificationTap,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF1F5F9),
+                  shape: BoxShape.circle,
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
                   children: [
-                    Text(
-                      'Spaces Cambodia',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: AppTheme.primaryText,
-                      ),
-                    ),
-                    Text(
-                      focusMode ? 'Calm Focus Mode' : tr('កម្ពុជា សង្គមឌីជីថល', 'Cambodia Digital Space'),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: focusMode ? const Color(0xFF34C759) : AppTheme.secondaryText,
+                    Icon(CupertinoIcons.bell_fill, color: AppTheme.primaryText, size: 16),
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Container(
+                        width: 6.5,
+                        height: 6.5,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFF43F5E),
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // PWA Install Pill (Web only, hidden when already installed)
-                const PwaInstallBanner(compact: true),
-
-                // Search toggle
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  minSize: 36,
-                  child: Icon(
-                    isSearching ? CupertinoIcons.xmark_circle_fill : CupertinoIcons.search,
-                    color: const Color(0xFF007AFF),
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      isSearching = !isSearching;
-                      if (!isSearching) {
-                        _searchController.clear();
-                        _loadInitialData();
-                      }
-                    });
-                  },
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              minSize: 32,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF1F5F9),
+                  shape: BoxShape.circle,
                 ),
-
-                // Notification Bell
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  minSize: 36,
-                  onPressed: widget.onNotificationTap,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(CupertinoIcons.bell_fill, color: Color(0xFF007AFF), size: 20),
-                      Positioned(
-                        top: -1,
-                        right: -1,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFF3B30),
-                            shape: BoxShape.circle,
-                          ),
+                child: Icon(
+                  CupertinoIcons.bag_fill,
+                  color: AppTheme.accentBlue,
+                  size: 15,
+                ),
+              ),
+              onPressed: () {
+                showCupertinoModalPopup(
+                  context: context,
+                  builder: (ctx) => CupertinoActionSheet(
+                    title: const Text('Spaces Shortcuts'),
+                    actions: [
+                      CupertinoActionSheetAction(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          Navigator.push(
+                            context,
+                            CupertinoPageRoute(builder: (_) => const MarketplaceScreen()),
+                          );
+                        },
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(CupertinoIcons.bag_fill, color: Color(0xFF2563EB), size: 18),
+                            SizedBox(width: 8),
+                            Text('ផ្សារទំនិញ (Marketplace)'),
+                          ],
+                        ),
+                      ),
+                      CupertinoActionSheetAction(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          Navigator.push(
+                            context,
+                            CupertinoPageRoute(builder: (_) => const StreamWatchScreen()),
+                          );
+                        },
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(CupertinoIcons.play_rectangle_fill, color: Color(0xFFF43F5E), size: 18),
+                            SizedBox(width: 8),
+                            Text('ការផ្សាយបន្តផ្ទាល់ (Live Streams)'),
+                          ],
+                        ),
+                      ),
+                      CupertinoActionSheetAction(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _toggleFocusMode();
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              CupertinoIcons.leaf_arrow_circlepath,
+                              color: focusMode ? const Color(0xFF10B981) : const Color(0xFF2563EB),
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(focusMode ? 'បិទ Focus Mode' : 'បើក Focus Mode'),
+                          ],
                         ),
                       ),
                     ],
+                    cancelButton: CupertinoActionSheetAction(
+                      isDefaultAction: true,
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('បិទ'),
+                    ),
                   ),
-                ),
-
-                // Quick More / Actions Menu (Focus Mode, Marketplace, Live Stream)
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  minSize: 36,
-                  child: const Icon(
-                    CupertinoIcons.ellipsis_circle_fill,
-                    color: Color(0xFF007AFF),
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    showCupertinoModalPopup(
-                      context: context,
-                      builder: (ctx) => CupertinoActionSheet(
-                        title: const Text('Spaces Shortcuts & Quick Access'),
-                        actions: [
-                          CupertinoActionSheetAction(
-                            onPressed: () {
-                              Navigator.pop(ctx);
-                              _toggleFocusMode();
-                            },
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.leaf_arrow_circlepath,
-                                  color: focusMode ? const Color(0xFF34C759) : const Color(0xFF007AFF),
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(focusMode ? 'បិទ Focus Mode' : 'បើក Focus Mode (Calm Digest)'),
-                              ],
-                            ),
-                          ),
-                          CupertinoActionSheetAction(
-                            onPressed: () {
-                              Navigator.pop(ctx);
-                              Navigator.push(
-                                context,
-                                CupertinoPageRoute(builder: (_) => const MarketplaceScreen()),
-                              );
-                            },
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(CupertinoIcons.bag_fill, color: Color(0xFF007AFF), size: 18),
-                                SizedBox(width: 8),
-                                Text('ផ្សារទំនិញ (Marketplace)'),
-                              ],
-                            ),
-                          ),
-                          CupertinoActionSheetAction(
-                            onPressed: () {
-                              Navigator.pop(ctx);
-                              Navigator.push(
-                                context,
-                                CupertinoPageRoute(builder: (_) => const StreamWatchScreen()),
-                              );
-                            },
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(CupertinoIcons.play_rectangle_fill, color: Color(0xFFFF2D55), size: 18),
-                                SizedBox(width: 8),
-                                Text('ការផ្សាយបន្តផ្ទាល់ (Live Streams)'),
-                              ],
-                            ),
-                          ),
-                        ],
-                        cancelButton: CupertinoActionSheetAction(
-                          isDefaultAction: true,
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text('បិទ'),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
+                );
+              },
             ),
-          ),
+          ],
+        ),
+      ),
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        slivers: [
+          SliverSafeArea(bottom: false, sliver: SliverToBoxAdapter(child: const SizedBox.shrink())),
 
           // Pull-to-refresh
           CupertinoSliverRefreshControl(
@@ -685,8 +681,9 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
           // Instagram/Facebook-style 24h Stories Bar
           SliverToBoxAdapter(
             child: Container(
-              margin: const EdgeInsets.only(top: 8, bottom: 4),
-              height: 104,
+              color: Colors.white,
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
+              height: 112,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -831,60 +828,58 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
             ),
           ),
 
-          // Spaces Filter Horizontal Segmented Bar
+          // Clean 1-row Filter Bar (Spaces + Compact City Selector)
           SliverToBoxAdapter(
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    _buildFilterPill('all', tr('ទាំងអស់ (All)', 'All')),
-                    const SizedBox(width: 8),
-                    _buildFilterPill('space-public-1', tr('កម្ពុជា សាធារណៈ', 'Cambodia Public')),
-                    const SizedBox(width: 8),
-                    _buildFilterPill('space-family-1', tr('គ្រួសាររុងរឿង', 'Family Circle')),
-                    const SizedBox(width: 8),
-                    _buildFilterPill('space-team-1', tr('ក្រុមបច្ចេកវិទ្យា', 'Tech Builders')),
-                  ],
-                ),
+              padding: const EdgeInsets.only(top: 6, bottom: 10),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 0.6)),
               ),
-            ),
-          ),
-
-          // City Location Filter Chips
-          SliverToBoxAdapter(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Row(
                   children: [
-                    Row(
-                      children: [
-                        const Icon(CupertinoIcons.location_solid, size: 14, color: Color(0xFF34C759)),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${tr("ទីក្រុង", "City")}:',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.secondaryText),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
+                    _buildFilterPill('all', tr('ទាំងអស់', 'All')),
+                    const SizedBox(width: 6),
+                    _buildFilterPill('space-public-1', tr('សាធារណៈ', 'Public')),
+                    const SizedBox(width: 6),
+                    _buildFilterPill('space-family-1', tr('គ្រួសារ', 'Family')),
+                    const SizedBox(width: 6),
+                    _buildFilterPill('space-team-1', tr('បច្ចេកវិទ្យា', 'Tech')),
+                    const SizedBox(width: 6),
+                    LiquidGlassPill(
+                      label: selectedCityFilter == 'All' ? tr('ទីក្រុង', 'City') : selectedCityFilter,
+                      icon: CupertinoIcons.location_solid,
+                      isSelected: selectedCityFilter != 'All',
+                      activeColor: const Color(0xFF10B981),
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      onTap: () {
+                        showCupertinoModalPopup(
+                          context: context,
+                          builder: (ctx) => CupertinoActionSheet(
+                            title: Text(tr('ជ្រើសរើសទីក្រុង', 'Filter by City')),
+                            actions: cityFilters
+                                .map(
+                                  (c) => CupertinoActionSheetAction(
+                                    onPressed: () {
+                                      Navigator.pop(ctx);
+                                      _onCityFilterChanged(c);
+                                    },
+                                    child: Text(c == 'All' ? tr('ទាំងអស់ (All Cities)', 'All Cities') : c),
+                                  ),
+                                )
+                                .toList(),
+                            cancelButton: CupertinoActionSheetAction(
+                              isDefaultAction: true,
+                              onPressed: () => Navigator.pop(ctx),
+                              child: Text(tr('បិទ', 'Close')),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    ...cityFilters.map((city) {
-                      final isSelected = selectedCityFilter == city;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: LiquidGlassPill(
-                          label: city,
-                          isSelected: isSelected,
-                          activeColor: const Color(0xFF34C759),
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                          onTap: () => _onCityFilterChanged(city),
-                        ),
-                      );
-                    }),
                   ],
                 ),
               ),

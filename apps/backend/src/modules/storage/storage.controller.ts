@@ -63,7 +63,7 @@ export class StorageController {
   @Post('upload-file')
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 250 * 1024 * 1024 },
+      limits: { fileSize: 700 * 1024 * 1024 },
     }),
   )
   async uploadBinaryFile(

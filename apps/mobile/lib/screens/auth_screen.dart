@@ -106,8 +106,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = CupertinoTheme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    const isDark = false;
 
     return CupertinoPageScaffold(
       backgroundColor: AppTheme.scaffoldBg,
@@ -215,13 +214,14 @@ class _AuthScreenState extends State<AuthScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1C1C1E) : CupertinoColors.white,
-                    borderRadius: BorderRadius.circular(18),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppTheme.cardBorder, width: 1),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
-                        blurRadius: 20,
-                        offset: const Offset(0, 4),
+                        color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
@@ -551,44 +551,59 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Widget _buildGoogleButton(bool isDark) {
-    return CupertinoButton(
-      color: isDark ? const Color(0xFF1C1C1E) : CupertinoColors.white,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      borderRadius: BorderRadius.circular(12),
-      onPressed: _isGoogleSigningIn ? null : () => _handleGoogleSignIn(isDark),
-      child: _isGoogleSigningIn
-          ? const CupertinoActivityIndicator()
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: CupertinoColors.systemGrey4, width: 0.8),
-                  ),
-                  child: const Text(
-                    'G',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      color: Color(0xFF4285F4),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: CupertinoButton(
+        color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        borderRadius: BorderRadius.circular(14),
+        onPressed: _isGoogleSigningIn ? null : () => _handleGoogleSignIn(false),
+        child: _isGoogleSigningIn
+            ? const CupertinoActivityIndicator()
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                    ),
+                    child: const Text(
+                      'G',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        color: Color(0xFF4285F4),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'បន្តជាមួយ Google (Continue with Google)',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? CupertinoColors.white : CupertinoColors.black,
+                  const SizedBox(width: 10),
+                  Text(
+                    'បន្តជាមួយ Google (Continue with Google)',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.primaryText,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }

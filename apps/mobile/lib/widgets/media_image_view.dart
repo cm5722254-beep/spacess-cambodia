@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
+import '../services/api_service.dart';
 
 class MediaImageView extends StatelessWidget {
   final String url;
@@ -65,7 +66,7 @@ class MediaImageView extends StatelessWidget {
     }
 
     return Image.network(
-      cleanUrl,
+      ApiService.resolveMediaUrl(cleanUrl),
       fit: fit,
       width: width,
       height: height,

@@ -5,8 +5,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0B0E14",
-  "theme_color": "#007AFF",
+  "background_color": "#F4F6FB",
+  "theme_color": "#2563EB",
   "description": "Spaces Cambodia - បណ្តាញសង្គមឯកជនភាព និងសុវត្ថិភាពខ្ពស់",
   "categories": ["social", "entertainment", "lifestyle"],
   "icons": [

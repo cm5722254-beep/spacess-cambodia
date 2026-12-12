@@ -1230,7 +1230,7 @@ class _CreateReelSheetState extends State<CreateReelSheet> {
         builder: (ctx, setModalState) => CupertinoActionSheet(
           title: const Text('ការកំណត់ Reel (Reel Preferences)', style: TextStyle(fontWeight: FontWeight.w700)),
           message: Text(
-            'កម្រិតគុណភាព៖ HD (រហូតដល់ 250MB ផ្ទុកលើ Cloudflare R2)\nចែករំលែកទៅ Story៖ ${_shareToStory ? "បើក" : "បិទ"} • AI Label៖ ${_aiLabelEnabled ? "បើក" : "បិទ"}',
+            'កម្រិតគុណភាព៖ HD (រហូតដល់ 700MB / 10-20 នាទី ផ្ទុកលើ Cloudflare R2)\nចែករំលែកទៅ Story៖ ${_shareToStory ? "បើក" : "បិទ"} • AI Label៖ ${_aiLabelEnabled ? "បើក" : "បិទ"}',
           ),
           actions: [
             CupertinoActionSheetAction(

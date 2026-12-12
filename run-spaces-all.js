@@ -23,14 +23,8 @@ http.get('http://127.0.0.1:11434/api/tags', (res) => {
   }
 });
 
-// 1. Start Backend NestJS Server
-const backend = spawn('node', ['dist/main.js'], {
-  cwd: path.join(__dirname, 'apps', 'backend'),
-  stdio: 'inherit',
-});
-
-backend.on('error', (err) => {
-  console.error('Backend process error:', err);
+// 1. Start Backend NestJS ServerLog in ជាមួយ នឹង ធី ក្រាប ទី ម៉ង កើត អត់ មែន?
+console.error('Backend process error:', err);
 });
 
 backend.on('exit', (code) => {

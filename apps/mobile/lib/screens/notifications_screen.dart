@@ -164,7 +164,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           },
                           child: LiquidGlassContainer(
                             borderRadius: 20,
-                            blurSigma: 18,
+                            blurSigma: 0,
                             elevated: !item.isRead,
                             borderColor: item.isRead
                                 ? AppTheme.border

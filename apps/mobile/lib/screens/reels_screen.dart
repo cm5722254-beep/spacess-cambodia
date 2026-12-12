@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/post_model.dart';
 import '../services/api_service.dart';
 import '../services/language_service.dart';
+import '../services/theme_service.dart';
 import '../widgets/comments_sheet.dart';
 import '../widgets/create_reel_sheet.dart';
 import '../widgets/liquid_glass.dart';
@@ -54,54 +55,72 @@ class _ReelsScreenState extends State<ReelsScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Container(
-        color: const Color(0xFF000000),
-        child: const Center(
-          child: CupertinoActivityIndicator(color: CupertinoColors.white, radius: 16),
+        color: AppTheme.scaffoldBg,
+        child: Center(
+          child: CupertinoActivityIndicator(color: AppTheme.accentBlue, radius: 16),
         ),
       );
     }
 
     if (_reels.isEmpty) {
       return Container(
-        color: const Color(0xFF000000),
+        color: AppTheme.scaffoldBg,
         padding: const EdgeInsets.all(24),
         child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(CupertinoIcons.play_circle, size: 64, color: CupertinoColors.white),
-              const SizedBox(height: 16),
-              Text(
-                tr('មិនទាន់មានវីដេអូ Reels នៅឡើយទេ', 'No Reels Available Yet'),
-                style: const TextStyle(color: CupertinoColors.white, fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                tr('ធ្វើជាមនុស្សដំបូងដែលបង្ហោះ Reel លើ Spaces!', 'Be the first to share a video reel on Spaces!'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: CupertinoColors.systemGrey, fontSize: 14),
-              ),
-              const SizedBox(height: 24),
-              CupertinoButton.filled(
-                borderRadius: BorderRadius.circular(14),
-                onPressed: _openCreateReelDialog,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(CupertinoIcons.plus_circle, color: CupertinoColors.white, size: 20),
-                    const SizedBox(width: 8),
-                    Text(tr('បង្ហោះ Reel ដំបូង (Create Reel)', 'Create First Reel')),
-                  ],
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppTheme.cardBorder, width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
                 ),
-              ),
-            ],
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.brandGradient,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(CupertinoIcons.play_fill, size: 34, color: CupertinoColors.white),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  tr('មិនទាន់មានវីដេអូ Reels នៅឡើយទេ', 'No Reels Available Yet'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppTheme.primaryText, fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tr('ធ្វើជាមនុស្សដំបូងដែលបង្ហោះ Reel លើ Spaces!', 'Be the first to share a video reel on Spaces!'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppTheme.secondaryText, fontSize: 14),
+                ),
+                const SizedBox(height: 22),
+                LiquidGlassButton(
+                  label: tr('បង្ហោះ Reel ដំបូង (Create Reel)', 'Create First Reel'),
+                  icon: CupertinoIcons.plus_circle_fill,
+                  onPressed: _openCreateReelDialog,
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF000000),
+      backgroundColor: const Color(0xFF1E293B),
       body: Stack(
         children: [
           // Vertical Reel PageView
@@ -135,7 +154,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
 
           // Header Overlay
           Positioned(
-            top: 48,
+            top: MediaQuery.of(context).padding.top + 10,
             left: 16,
             right: 16,
             child: Row(
@@ -226,7 +245,7 @@ class _ReelPageItemState extends State<_ReelPageItem> {
       children: [
         // Video Viewport / Native Player
         Container(
-          color: const Color(0xFF10121A),
+          color: const Color(0xFF1E293B),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 500),
@@ -273,168 +292,190 @@ class _ReelPageItemState extends State<_ReelPageItem> {
           ),
         ),
 
-        // Right Actions Bar (Icons only - Strictly No Emojis!)
+        // Right Actions Bar (Clean TikTok/IG style — NO boxes or borders!)
         Positioned(
           right: 12,
-          bottom: 162,
-          child: LiquidGlassContainer(
-            borderRadius: 28,
-            blurSigma: 18,
-            tintColor: const Color(0xFF0A0D14).withValues(alpha: 0.42),
-            borderColor: Colors.white.withValues(alpha: 0.22),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            child: Column(
-              children: [
-                // Like Action
-                LiquidGlassPressable(
-                  onTap: _toggleLike,
-                  child: Column(
-                    children: [
-                      Icon(
-                        isLiked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
-                        color: isLiked ? const Color(0xFFFF375F) : CupertinoColors.white,
-                        size: 30,
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '$likeCount',
-                        style: const TextStyle(color: CupertinoColors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Comment Action
-                LiquidGlassPressable(
-                  onTap: widget.onCommentTap,
-                  child: Column(
-                    children: [
-                      const Icon(CupertinoIcons.chat_bubble_2_fill, color: CupertinoColors.white, size: 28),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${widget.reel.commentCount}',
-                        style: const TextStyle(color: CupertinoColors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Share Action
-                Column(
+          bottom: 130,
+          child: Column(
+            children: [
+              // Like Action
+              LiquidGlassPressable(
+                onTap: _toggleLike,
+                child: Column(
                   children: [
-                    const Icon(CupertinoIcons.arrowshape_turn_up_right_fill, color: CupertinoColors.white, size: 26),
+                    Icon(
+                      isLiked ? CupertinoIcons.heart_fill : CupertinoIcons.heart_fill,
+                      color: isLiked ? const Color(0xFFF43F5E) : Colors.white,
+                      size: 32,
+                      shadows: const [Shadow(color: Color(0x88000000), blurRadius: 8)],
+                    ),
                     const SizedBox(height: 3),
                     Text(
-                      '${widget.reel.shareCount}',
-                      style: const TextStyle(color: CupertinoColors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                      '$likeCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        shadows: [Shadow(color: Color(0x88000000), blurRadius: 6)],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+              ),
+              const SizedBox(height: 18),
 
-                // Rotating Music Disc
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF242738),
-                    border: Border.all(color: CupertinoColors.white, width: 2),
-                  ),
-                  child: const Center(
-                    child: Icon(CupertinoIcons.music_note, color: CupertinoColors.white, size: 18),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // Bottom Left Author & Details (Liquid Glass Card)
-        Positioned(
-          left: 12,
-          right: 84,
-          bottom: 158,
-          child: LiquidGlassContainer(
-            borderRadius: 22,
-            blurSigma: 16,
-            tintColor: const Color(0xFF0A0D14).withValues(alpha: 0.44),
-            borderColor: Colors.white.withValues(alpha: 0.22),
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Author Row with VIP Badge
-                Row(
+              // Comment Action
+              LiquidGlassPressable(
+                onTap: widget.onCommentTap,
+                child: Column(
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: MediaImageView(
-                        url: widget.reel.author.avatar,
-                        width: 34,
-                        height: 34,
-                        fit: BoxFit.cover,
-                      ),
+                    const Icon(
+                      CupertinoIcons.chat_bubble_2_fill,
+                      color: Colors.white,
+                      size: 30,
+                      shadows: [Shadow(color: Color(0x88000000), blurRadius: 8)],
                     ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              widget.reel.author.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: CupertinoColors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          if (widget.reel.author.isVerified) ...[
-                            const SizedBox(width: 4),
-                            const Icon(CupertinoIcons.checkmark_seal_fill, color: Color(0xFF0A84FF), size: 15),
-                          ],
-                        ],
+                    const SizedBox(height: 3),
+                    Text(
+                      '${widget.reel.commentCount}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        shadows: [Shadow(color: Color(0x88000000), blurRadius: 6)],
                       ),
                     ),
                   ],
                 ),
-                if (widget.reel.content.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+              ),
+              const SizedBox(height: 18),
+
+              // Share Action
+              Column(
+                children: [
+                  const Icon(
+                    CupertinoIcons.arrowshape_turn_up_right_fill,
+                    color: Colors.white,
+                    size: 28,
+                    shadows: [Shadow(color: Color(0x88000000), blurRadius: 8)],
+                  ),
+                  const SizedBox(height: 3),
                   Text(
-                    widget.reel.content,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    '${widget.reel.shareCount}',
                     style: const TextStyle(
-                      color: CupertinoColors.white,
-                      fontSize: 13,
-                      height: 1.3,
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      shadows: [Shadow(color: Color(0x88000000), blurRadius: 6)],
                     ),
                   ),
                 ],
-                const SizedBox(height: 6),
+              ),
+              const SizedBox(height: 18),
 
-                // Audio Title Bar
-                const Row(
-                  children: [
-                    Icon(CupertinoIcons.music_note_2, color: CupertinoColors.white, size: 13),
-                    SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Spaces Cambodia Original Audio',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: CupertinoColors.white, fontSize: 11.5),
+              // Rotating Music Disc
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppTheme.brandGradient,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: const Center(
+                  child: Icon(CupertinoIcons.music_note, color: CupertinoColors.white, size: 17),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Bottom Left Author & Details (Clean transparent overlay — NO dark box!)
+        Positioned(
+          left: 14,
+          right: 84,
+          bottom: 128,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: MediaImageView(
+                        url: widget.reel.author.avatar,
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            widget.reel.author.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              shadows: [Shadow(color: Color(0x99000000), blurRadius: 8)],
+                            ),
+                          ),
+                        ),
+                        if (widget.reel.author.isVerified) ...[
+                          const SizedBox(width: 4),
+                          const Icon(CupertinoIcons.checkmark_seal_fill, color: Color(0xFF38BDF8), size: 15),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (widget.reel.content.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  widget.reel.content,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    height: 1.35,
+                    shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)],
+                  ),
                 ),
               ],
-            ),
+              const SizedBox(height: 6),
+              const Row(
+                children: [
+                  Icon(CupertinoIcons.music_note_2, color: Colors.white, size: 13),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Spaces Cambodia Original Audio',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ],

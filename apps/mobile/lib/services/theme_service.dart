@@ -1,53 +1,62 @@
 import 'package:flutter/material.dart';
-import 'api_service.dart';
 
+/// Next-generation bright, clean, light-first design system for Spaces Cambodia.
+/// All colors are tuned for maximum readability (Khmer & English) and fast 60fps rendering.
 class AppTheme {
-  static bool get isDark => ApiService().isDarkModeNotifier.value;
+  static bool get isDark => false;
 
-  static Color get accentBlue => isDark ? const Color(0xFF0A84FF) : const Color(0xFF007AFF);
-  static Color get accentCyan => isDark ? const Color(0xFF64D2FF) : const Color(0xFF00B4D8);
-  static Color get accentIndigo => isDark ? const Color(0xFF7D7AFF) : const Color(0xFF5856D6);
-  static Color get accentCrimson => isDark ? const Color(0xFFFF453A) : const Color(0xFFFF3B30);
-  static Color get accentGreen => isDark ? const Color(0xFF30D158) : const Color(0xFF34C759);
+  // Brand & Semantic Accents
+  static Color get accentBlue => const Color(0xFF2563EB);
+  static Color get accentCyan => const Color(0xFF0EA5E9);
+  static Color get accentIndigo => const Color(0xFF4F46E5);
+  static Color get accentPurple => const Color(0xFF7C3AED);
+  static Color get accentCrimson => const Color(0xFFF43F5E);
+  static Color get accentGreen => const Color(0xFF10B981);
+  static Color get accentAmber => const Color(0xFFF59E0B);
 
-  static Color get scaffoldBg => isDark ? const Color(0xFF05070C) : const Color(0xFFF2F5FA);
-  static Color get surfaceBg => isDark ? const Color(0xFF0E131D) : const Color(0xFFFFFFFF);
-  static Color get cardBg =>
-      isDark ? const Color(0xFF131926).withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.78);
-  static Color get modalBg =>
-      isDark ? const Color(0xFF101622).withValues(alpha: 0.90) : const Color(0xFFF6F9FF).withValues(alpha: 0.92);
-  static Color get fieldBg =>
-      isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFF0F172A).withValues(alpha: 0.055);
-  static Color get navBarBg =>
-      isDark ? const Color(0xFF0D121C).withValues(alpha: 0.76) : Colors.white.withValues(alpha: 0.78);
+  // Gradients
+  static LinearGradient get brandGradient => const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF2563EB), Color(0xFF4F46E5)],
+      );
 
-  static Color get primaryText => isDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A);
-  static Color get secondaryText => isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
-  static Color get tertiaryText => isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
+  static LinearGradient get storyGradient => const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF2563EB), Color(0xFF7C3AED), Color(0xFFF43F5E)],
+      );
 
-  static Color get border =>
-      isDark ? Colors.white.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.80);
-  static Color get cardBorder =>
-      isDark ? Colors.white.withValues(alpha: 0.13) : const Color(0xFFCBD5E1).withValues(alpha: 0.65);
-  static Color get divider =>
-      isDark ? Colors.white.withValues(alpha: 0.09) : const Color(0xFF94A3B8).withValues(alpha: 0.20);
+  // Clean Light Surfaces
+  static Color get scaffoldBg => const Color(0xFFF4F6FB);
+  static Color get surfaceBg => const Color(0xFFFFFFFF);
+  static Color get cardBg => const Color(0xFFFFFFFF);
+  static Color get modalBg => const Color(0xFFFAFBFD);
+  static Color get fieldBg => const Color(0xFFEEF2F8);
+  static Color get navBarBg => const Color(0xFAFFFFFF);
 
-  // Apple iOS 26 Liquid Glass Tokens
-  static Color get glassBg =>
-      isDark ? const Color(0xFF161D2C).withValues(alpha: 0.66) : Colors.white.withValues(alpha: 0.68);
-  static Color get glassElevatedBg =>
-      isDark ? const Color(0xFF1E273B).withValues(alpha: 0.80) : Colors.white.withValues(alpha: 0.86);
-  static Color get glassPillBg =>
-      isDark ? Colors.white.withValues(alpha: 0.09) : Colors.white.withValues(alpha: 0.62);
-  static Color get glassActivePillBg =>
-      isDark ? accentBlue.withValues(alpha: 0.28) : accentBlue.withValues(alpha: 0.14);
-  static Color get glassSpecularTop =>
-      isDark ? Colors.white.withValues(alpha: 0.24) : Colors.white.withValues(alpha: 0.96);
-  static Color get glassSpecularBottom =>
-      isDark ? Colors.black.withValues(alpha: 0.40) : const Color(0xFF94A3B8).withValues(alpha: 0.26);
-  static Color get glassShadow =>
-      isDark ? Colors.black.withValues(alpha: 0.45) : const Color(0xFF1E293B).withValues(alpha: 0.08);
-  static List<Color> get ambientBgColors => isDark
-      ? const [Color(0xFF04060A), Color(0xFF0A1020), Color(0xFF05080F)]
-      : const [Color(0xFFF3F6FC), Color(0xFFE9F0FF), Color(0xFFF4F7FC)];
+  // Typography Colors (High Contrast)
+  static Color get primaryText => const Color(0xFF0F172A);
+  static Color get secondaryText => const Color(0xFF475569);
+  static Color get tertiaryText => const Color(0xFF64748B);
+
+  // Borders & Hairlines
+  static Color get border => const Color(0xFFE2E8F0);
+  static Color get cardBorder => const Color(0xFFE6ECF5);
+  static Color get divider => const Color(0xFFE5EAF2);
+
+  // Modern Frosted Tokens (Zero heavy GPU blur)
+  static Color get glassBg => const Color(0xF7FFFFFF);
+  static Color get glassElevatedBg => const Color(0xFFFFFFFF);
+  static Color get glassPillBg => const Color(0xFFF1F5FB);
+  static Color get glassActivePillBg => const Color(0x1F2563EB);
+  static Color get glassSpecularTop => const Color(0xFFE2E8F0);
+  static Color get glassSpecularBottom => const Color(0xFFCBD5E1);
+  static Color get glassShadow => const Color(0x0E0F172A);
+
+  static List<Color> get ambientBgColors => const [
+        Color(0xFFF6F8FC),
+        Color(0xFFF1F5FC),
+        Color(0xFFF7F9FD),
+      ];
 }

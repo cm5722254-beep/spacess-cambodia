@@ -28,18 +28,18 @@ class SpacesApp extends StatelessWidget {
             return CupertinoApp(
               title: 'Spaces Social Media Cambodia',
               debugShowCheckedModeBanner: false,
-              theme: CupertinoThemeData(
-                brightness: isDark ? Brightness.dark : Brightness.light,
-                primaryColor: const Color(0xFF007AFF),
-                scaffoldBackgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
-                barBackgroundColor: isDark ? const Color(0xEE12141C) : const Color(0xF0FFFFFF),
+              theme: const CupertinoThemeData(
+                brightness: Brightness.light,
+                primaryColor: Color(0xFF2563EB),
+                scaffoldBackgroundColor: Color(0xFFF4F6FB),
+                barBackgroundColor: Color(0xFAFFFFFF),
                 textTheme: CupertinoTextThemeData(
-                  primaryColor: isDark ? CupertinoColors.white : CupertinoColors.black,
+                  primaryColor: Color(0xFF0F172A),
                   navLargeTitleTextStyle: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
-                    color: isDark ? CupertinoColors.white : CupertinoColors.black,
-                    letterSpacing: -0.7,
+                    color: Color(0xFF0F172A),
+                    letterSpacing: -0.6,
                   ),
                 ),
               ),
@@ -78,57 +78,47 @@ class MobileAppFrameWrapper extends StatelessWidget {
         return LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth > 500) {
-              // Desktop Viewport: Centered in sleek iPhone Frame
-              return Container(
-                color: const Color(0xFF0A0F1D), // Elegant dark slate background
+              // Desktop Viewport: Centered in a bright, clean modern phone frame (zero black void)
+              return DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFFEEF2FA),
+                      Color(0xFFE4ECF8),
+                      Color(0xFFF4F6FB),
+                    ],
+                  ),
+                ),
                 child: Center(
                   child: Container(
-                    width: 416,
-                    height: constraints.maxHeight > 880 ? 850 : constraints.maxHeight - 28,
+                    width: 420,
+                    height: constraints.maxHeight > 880 ? 856 : constraints.maxHeight - 24,
                     decoration: BoxDecoration(
-                      color: CupertinoColors.white,
-                      borderRadius: BorderRadius.circular(46),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(44),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.65),
-                          blurRadius: 50,
-                          spreadRadius: 8,
-                          offset: const Offset(0, 20),
+                          color: const Color(0xFF0F172A).withValues(alpha: 0.14),
+                          blurRadius: 48,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 18),
                         ),
                         BoxShadow(
-                          color: const Color(0xFF007AFF).withOpacity(0.2),
-                          blurRadius: 70,
-                          spreadRadius: 10,
+                          color: const Color(0xFF2563EB).withValues(alpha: 0.08),
+                          blurRadius: 60,
+                          spreadRadius: 4,
                         ),
                       ],
                       border: Border.all(
-                        color: const Color(0xFF242938),
-                        width: 7,
+                        color: const Color(0xFFDDE4EE),
+                        width: 6,
                       ),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(39),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(child: activeScreen),
-                          // Sleek Dynamic Island Header Notch
-                          Positioned(
-                            top: 8,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: Container(
-                                width: 112,
-                                height: 26,
-                                decoration: BoxDecoration(
-                                  color: Colors.black,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      borderRadius: BorderRadius.circular(38),
+                      child: activeScreen,
                     ),
                   ),
                 ),

@@ -152,7 +152,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
               children: [
                 LiquidGlassContainer(
                   borderRadius: 16,
-                  blurSigma: 12,
+                  blurSigma: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

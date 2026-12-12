@@ -28,19 +28,31 @@ class ApiService {
   UserModel? get currentUser => authNotifier.value;
   bool get isAuthenticated => authNotifier.value != null;
 
-  ApiService._internal() {
-    String baseUrl = '/api/v1';
-    if (!kIsWeb) {
-      baseUrl = defaultTargetPlatform == TargetPlatform.android
-          ? 'http://10.0.2.2:3000/api/v1'
-          : 'http://localhost:3000/api/v1';
+  static const String _cloudBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://spaces-cambodia-backend.onrender.com/api/v1',
+  );
+
+  static String resolveMediaUrl(String rawUrl) {
+    final clean = rawUrl.trim();
+    if (clean.isEmpty || clean.startsWith('http') || clean.startsWith('data:')) {
+      return clean;
     }
+    if (!kIsWeb && clean.startsWith('/')) {
+      return 'https://spaces-cambodia-backend.onrender.com$clean';
+    }
+    return clean;
+  }
+
+  ApiService._internal() {
+    String baseUrl = kIsWeb ? '/api/v1' : _cloudBaseUrl;
 
     _dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 15),
+        connectTimeout: const Duration(seconds: 25),
+        receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(minutes: 10),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -67,8 +79,9 @@ class ApiService {
       final prefs = await SharedPreferences.getInstance();
       final savedToken = prefs.getString('spaces_auth_token');
       final savedUserJson = prefs.getString('spaces_current_user');
-      final savedDark = prefs.getBool('spaces_dark_mode') ?? false;
-      isDarkModeNotifier.value = savedDark;
+      // Always use the new bright light UI (no dark mode)
+      isDarkModeNotifier.value = false;
+      await prefs.setBool('spaces_dark_mode', false);
 
       if (savedToken != null && savedUserJson != null) {
         _token = savedToken;
@@ -82,10 +95,10 @@ class ApiService {
   }
 
   Future<void> setThemeMode(bool isDark) async {
-    isDarkModeNotifier.value = isDark;
+    isDarkModeNotifier.value = false;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('spaces_dark_mode', isDark);
+      await prefs.setBool('spaces_dark_mode', false);
     } catch (e) {
       debugPrint('Error saving theme mode: $e');
     }
@@ -1307,6 +1320,10 @@ class ApiService {
           'base64Data': base64Data,
           if (filename != null) 'filename': filename,
         },
+        options: Options(
+          sendTimeout: const Duration(minutes: 12),
+          receiveTimeout: const Duration(minutes: 5),
+        ),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         if (response.data['success'] == true && response.data['data'] != null) {
