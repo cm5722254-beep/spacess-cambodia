@@ -2,10 +2,8 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
-// ignore: undefined_prefixed_name
-import 'dart:ui_web' as ui_web;
+import '../utils/web_compat.dart' as html;
+import '../utils/web_ui_compat.dart' as ui_web;
 import '../services/api_service.dart';
 
 class WebVideoPlayerWidget extends StatefulWidget {
@@ -17,6 +15,7 @@ class WebVideoPlayerWidget extends StatefulWidget {
   final int? parentTabIndex;
   final double bottomControlsPadding;
   final BoxFit fit;
+  final bool minimalReelMode;
 
   const WebVideoPlayerWidget({
     super.key,
@@ -28,6 +27,7 @@ class WebVideoPlayerWidget extends StatefulWidget {
     this.parentTabIndex,
     this.bottomControlsPadding = 0.0,
     this.fit = BoxFit.cover,
+    this.minimalReelMode = false,
   });
 
   @override
@@ -226,15 +226,6 @@ class _WebVideoPlayerWidgetState extends State<WebVideoPlayerWidget> {
     });
   }
 
-  void _seekRelative(double deltaSeconds) {
-    if (_videoElement == null) return;
-    final maxDur = _duration > 0 ? _duration : (_currentTime + 30.0);
-    final next = (_currentTime + deltaSeconds).clamp(0.0, maxDur);
-    _videoElement!.currentTime = next;
-    setState(() => _currentTime = next);
-    _scheduleAutoHide();
-  }
-
   void _toggleMute() {
     if (_videoElement == null) return;
     _videoElement!.muted = !_videoElement!.muted;
@@ -299,59 +290,83 @@ class _WebVideoPlayerWidgetState extends State<WebVideoPlayerWidget> {
           ),
         ),
 
-        // Compact Facebook-style Center Controls (-10s | Play/Pause | Stop | +10s)
-        if (widget.showControls && (_showControlsOverlay || !_isPlaying))
+        // Clean Center Play Indicator (ONLY shown when paused — NEVER blocks video while playing)
+        if (widget.showControls && !_isPlaying)
           Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0x880C1018),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 0.8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                    minSize: 30,
-                    onPressed: () => _seekRelative(-10),
-                    child: const Icon(CupertinoIcons.gobackward_10, color: CupertinoColors.white, size: 19),
+            child: GestureDetector(
+              onTap: _togglePlay,
+              child: Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: const Color(0x77000000),
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Icon(
+                    CupertinoIcons.play_arrow_solid,
+                    color: CupertinoColors.white,
+                    size: 30,
                   ),
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    minSize: 34,
-                    onPressed: _togglePlay,
-                    child: Icon(
-                      _isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_arrow_solid,
-                      color: CupertinoColors.white,
-                      size: 24,
-                    ),
-                  ),
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                    minSize: 30,
-                    onPressed: _stopPlayback,
-                    child: const Icon(CupertinoIcons.stop_fill, color: CupertinoColors.white, size: 17),
-                  ),
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                    minSize: 30,
-                    onPressed: () => _seekRelative(10),
-                    child: const Icon(CupertinoIcons.goforward_10, color: CupertinoColors.white, size: 19),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
 
-        // Slim Bottom Scrub Bar (Timeline Khār / Speed / Mute / Fullscreen)
-        if (widget.showControls && (_showControlsOverlay || !_isPlaying))
+        // Slim Bottom Scrub Bar
+        if (widget.showControls && (widget.minimalReelMode || _showControlsOverlay || !_isPlaying))
           Positioned(
             left: 0,
             right: 0,
             bottom: widget.bottomControlsPadding,
-            child: Container(
+            child: widget.minimalReelMode
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 18,
+                            child: SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                trackHeight: 2.5,
+                                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4.5),
+                                overlayShape: const RoundSliderOverlayShape(overlayRadius: 9),
+                                activeTrackColor: CupertinoColors.white,
+                                inactiveTrackColor: Colors.white.withValues(alpha: 0.30),
+                                thumbColor: CupertinoColors.white,
+                              ),
+                              child: Slider(
+                                min: 0.0,
+                                max: _duration > 0 ? _duration : 1.0,
+                                value: _currentTime.clamp(0.0, _duration > 0 ? _duration : 1.0),
+                                onChangeStart: (_) => _isDragging = true,
+                                onChanged: (val) => setState(() => _currentTime = val),
+                                onChangeEnd: (val) => _seekTo(val),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          onTap: _toggleMute,
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: const BoxDecoration(
+                              color: Color(0x55000000),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              _isMuted ? CupertinoIcons.volume_off : CupertinoIcons.volume_up,
+                              color: CupertinoColors.white,
+                              size: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Container(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               decoration: BoxDecoration(
                 gradient: LinearGradient(

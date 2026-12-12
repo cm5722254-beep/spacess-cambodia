@@ -1,8 +1,6 @@
 import 'dart:async';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
-// ignore: undefined_prefixed_name
-import 'dart:ui_web' as ui_web;
+import '../utils/web_compat.dart' as html;
+import '../utils/web_ui_compat.dart' as ui_web;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';

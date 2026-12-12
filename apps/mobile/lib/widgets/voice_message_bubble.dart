@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
+import '../utils/web_compat.dart' as html;
 import '../services/theme_service.dart';
 
 class VoiceMessageBubble extends StatefulWidget {

@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
-// ignore: undefined_prefixed_name
-import 'dart:ui_web' as ui_web;
+import 'web_compat.dart' as html;
+import 'web_ui_compat.dart' as ui_web;
 
 class LiveBroadcastHelper {
   static StreamSubscription<html.Event>? _startSub;

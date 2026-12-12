@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
+import 'web_compat.dart' as html;
 
 class PwaHelper {
   static bool get isWeb => kIsWeb;

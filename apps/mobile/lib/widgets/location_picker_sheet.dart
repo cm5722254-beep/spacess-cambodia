@@ -4,9 +4,8 @@ import 'package:flutter/foundation.dart';
 import '../services/theme_service.dart';
 import '../services/language_service.dart';
 
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
-import 'dart:ui_web' as ui_web;
+import '../utils/web_compat.dart' as html;
+import '../utils/web_ui_compat.dart' as ui_web;
 
 class CambodiaLocationItem {
   final String provinceKh;

@@ -257,7 +257,8 @@ class _ReelPageItemState extends State<_ReelPageItem> {
                       parentTabIndex: 1,
                       isLooping: true,
                       showControls: true,
-                      bottomControlsPadding: 84,
+                      minimalReelMode: true,
+                      bottomControlsPadding: 66,
                       fit: BoxFit.cover,
                     )
                   : Image.network(
@@ -390,11 +391,11 @@ class _ReelPageItemState extends State<_ReelPageItem> {
           ),
         ),
 
-        // Bottom Left Author & Details (Clean transparent overlay — NO dark box!)
+        // Bottom Left Author & Details (Clean transparent overlay above progress bar)
         Positioned(
           left: 14,
           right: 84,
-          bottom: 128,
+          bottom: 94,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
